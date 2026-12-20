@@ -18,6 +18,9 @@ module.exports = {
       config: {
         options: {
           id: APP_ID,
+          // bin muss zum executableName des Packagers passen ('ai-lounge');
+          // Default wäre pkg.name ('ai-lounge-desktop') → toter Symlink, App startet nicht.
+          bin: 'ai-lounge',
           productName: 'AI Lounge',
           genericName: 'Community Web App',
           description: 'Desktop app for the AI Lounge community (ai.lounge.ai).',
