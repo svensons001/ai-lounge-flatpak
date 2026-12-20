@@ -1,0 +1,47 @@
+// Electron Forge configuration — local .flatpak builds via maker-flatpak.
+// App ID uses the io.github.<owner> namespace (GitHub-hosted project);
+// change it only together with the Flathub publishing decision.
+const APP_ID = 'io.github.svensons001.AILounge';
+
+module.exports = {
+  packagerConfig: {
+    name: 'ai-lounge',
+    executableName: 'ai-lounge',
+    asar: true,
+    icon: './assets/icon', // electron-packager appends .png on Linux
+    appBundleId: APP_ID,
+    appCategoryType: 'public.app-category.social-networking',
+  },
+  makers: [
+    {
+      name: '@electron-forge/maker-flatpak',
+      config: {
+        options: {
+          id: APP_ID,
+          productName: 'AI Lounge',
+          genericName: 'Community Web App',
+          description: 'Desktop app for the AI Lounge community (ai.lounge.ai).',
+          categories: ['Network', 'Chat'],
+          icon: './assets/icon.png',
+          homepage: 'https://ai.lounge.ai',
+          branch: 'stable',
+          runtime: 'org.freedesktop.Platform',
+          runtimeVersion: '25.08',
+          sdk: 'org.freedesktop.Sdk',
+          base: 'org.electronjs.Electron2.BaseApp',
+          baseVersion: '25.08',
+          finishArgs: [
+            '--share=network',
+            '--share=ipc',
+            '--socket=x11',
+            '--socket=wayland',
+            '--socket=fallback-x11',
+            '--device=dri',
+            '--talk-name=org.freedesktop.Notifications',
+            '--env=TMPDIR=/var/tmp',
+          ],
+        },
+      },
+    },
+  ],
+};
