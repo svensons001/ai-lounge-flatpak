@@ -39,6 +39,8 @@ module.exports = {
               buildsystem: 'simple',
               'build-commands': [
                 "sed -i 's/^CXX := clang++/CXX := g++/; s/ -Werror//' Makefile",
+                // zypak v2021.02 verlässt sich auf transitive Includes; neuere GCC/libstdc++ sind strenger
+                "sed -i '1i #include <optional>' src/base/socket.cc",
                 'make',
                 'make install',
               ],
