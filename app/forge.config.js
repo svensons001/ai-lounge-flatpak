@@ -22,7 +22,10 @@ module.exports = {
           genericName: 'Community Web App',
           description: 'Desktop app for the AI Lounge community (ai.lounge.ai).',
           categories: ['Network', 'Chat'],
-          icon: './assets/icon.png',
+          // Objekt-Form → copyHicolorIcons: Icon landet unter share/icons/hicolor/512x512/apps/
+          // (exportierbar). Als String würde es nur als Pixmap exportiert → Flatpak-Warnung
+          // "Not exporting file … of unsupported type" und kein Menü-Icon.
+          icon: { '512x512': './assets/icon.png' },
           homepage: 'https://ai.lounge.ai',
           branch: 'stable',
           runtime: 'org.freedesktop.Platform',
