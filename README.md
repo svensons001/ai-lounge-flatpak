@@ -49,7 +49,7 @@ Notes:
 
 ## Install (on a machine with a display)
 
-Latest release: **v0.1.2** (launcher fix — the app now starts; v0.1.1 fixed the icon export). Bundles are committed as split parts under `release/` because release-asset uploads are blocked in the build environment — reassemble per the README in each release directory, then:
+Latest release: **v0.1.3** (login stays in-app, cursor size fixed, Always-on-Top overlay mode; v0.1.2 fixed the launcher, v0.1.1 the icon export). Bundles are committed as split parts under `release/` because release-asset uploads are blocked in the build environment — reassemble per the README in each release directory, then:
 
 ```bash
 flatpak install --user io.github.svensons001.AILounge_stable_x86_64.flatpak
@@ -66,6 +66,7 @@ Runtime/BaseApp are pulled from Flathub if not present. Launch test against ai.l
 - [x] Published to GitHub (this repo) incl. standard workflows
 - [x] Icon export fixed in v0.1.1 (`share/icons/hicolor/512x512/apps/`, install warning gone)
 - [x] Launcher fixed in v0.1.2 (`bin: 'ai-lounge'` — default produced a dead symlink, app did not start)
+- [x] v0.1.3: login/popups stay in-app (OAuth no longer opens the default browser), `XCURSOR_SIZE=24`, Always-on-Top overlay mode (`Ctrl+Shift+T`)
 - [ ] Launch test against ai.lounge.ai on a machine with a display (headless container launch test: `build/launch-test.sh`)
 - [ ] Real artwork instead of the placeholder icon (rights pending)
 - [ ] `COPILOT_DISPATCH_TOKEN` secret for the dispatch workflow
