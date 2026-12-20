@@ -64,6 +64,8 @@ module.exports = {
             '--device=dri',
             '--talk-name=org.freedesktop.Notifications',
             '--env=TMPDIR=/var/tmp',
+            // Cursor-Größe durchreichen (Flatpak vererbt XCURSOR_SIZE nicht → winziger Zeiger)
+            '--env=XCURSOR_SIZE=24',
           ],
         },
       },

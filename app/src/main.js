@@ -1,8 +1,7 @@
-const { app, BrowserWindow, shell, Menu } = require('electron');
+const { app, BrowserWindow, Menu } = require('electron');
 const path = require('node:path');
 
 const SITE_URL = 'https://ai.lounge.ai';
-const SITE_ORIGIN = new URL(SITE_URL).origin;
 
 // Single instance: focus the existing window instead of opening a second one.
 if (!app.requestSingleInstanceLock()) {
@@ -36,30 +35,21 @@ function createWindow() {
     },
   });
 
-  // External links open in the default browser; popups on the same origin stay in-app.
+  // Login/OAuth flows leave the site origin temporarily — keep ALL navigations
+  // and popups in-app (browser-like), otherwise login opens the default browser.
   win.webContents.setWindowOpenHandler(({ url }) => {
-    if (url.startsWith(SITE_ORIGIN)) {
+    if (url.startsWith('https://') || url.startsWith('http://')) {
       return {
         action: 'allow',
         overrideBrowserWindowOptions: {
           width: 1000,
           height: 800,
+          title: 'AI Lounge',
           webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true },
         },
       };
     }
-    if (url.startsWith('https://') || url.startsWith('http://')) {
-      shell.openExternal(url);
-    }
     return { action: 'deny' };
-  });
-
-  // Keep in-app navigation on the site; send everything else to the browser.
-  win.webContents.on('will-navigate', (event, url) => {
-    if (!url.startsWith(SITE_ORIGIN)) {
-      event.preventDefault();
-      if (url.startsWith('https://') || url.startsWith('http://')) shell.openExternal(url);
-    }
   });
 
   win.loadURL(SITE_URL);
@@ -75,6 +65,17 @@ app.whenReady().then(() => {
         { label: 'Reload', role: 'reload' },
         { label: 'Force Reload', role: 'forceReload' },
         { label: 'Toggle DevTools', role: 'toggleDevTools' },
+        { type: 'separator' },
+        {
+          label: 'Always on Top (Overlay Mode)',
+          type: 'checkbox',
+          checked: false,
+          accelerator: 'CmdOrCtrl+Shift+T',
+          click: (menuItem) => {
+            const win = BrowserWindow.getFocusedWindow() || BrowserWindow.getAllWindows()[0];
+            if (win) win.setAlwaysOnTop(menuItem.checked);
+          },
+        },
         { type: 'separator' },
         { label: 'Quit', role: 'quit' },
       ],
