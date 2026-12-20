@@ -33,19 +33,19 @@ module.exports = {
           // zypak-Modul überschreiben: das Makefile erzwingt clang++ (CXX := clang++),
           // das im org.freedesktop.Sdk-Sandbox nicht verfügbar ist. g++ ist im SDK;
           // -Werror entfernen, damit neuere GCC-Versionen den Build nicht brechen.
+          // Statt v2021.02: Commit 40b0c576c9 (2025-09-03, „base: Fix compilation
+          // error on fd.o 25.08“) — behebt die fehlenden Includes für GCC 14/15.
           modules: [
             {
               name: 'zypak',
               buildsystem: 'simple',
               'build-commands': [
                 "sed -i 's/^CXX := clang++/CXX := g++/; s/ -Werror//' Makefile",
-                // zypak v2021.02 verlässt sich auf transitive Includes; neuere GCC/libstdc++ sind strenger
-                "sed -i '1i #include <optional>' src/base/socket.cc",
                 'make',
                 'make install',
               ],
               sources: [
-                { type: 'git', url: 'https://github.com/refi64/zypak', tag: 'v2021.02' },
+                { type: 'git', url: 'https://github.com/refi64/zypak', commit: '40b0c576c9c534b00ed143802a370e9da53c352e' },
               ],
             },
           ],
