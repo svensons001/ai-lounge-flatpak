@@ -49,7 +49,7 @@ Notes:
 
 ## Install (on a machine with a display)
 
-Latest release: **v0.1.1** (icon export fixed). Bundles are committed as split parts under `release/` because release-asset uploads are blocked in the build environment — reassemble per the README in each release directory, then:
+Latest release: **v0.1.2** (launcher fix — the app now starts; v0.1.1 fixed the icon export). Bundles are committed as split parts under `release/` because release-asset uploads are blocked in the build environment — reassemble per the README in each release directory, then:
 
 ```bash
 flatpak install --user io.github.svensons001.AILounge_stable_x86_64.flatpak
@@ -65,7 +65,8 @@ Runtime/BaseApp are pulled from Flathub if not present. Launch test against ai.l
 - [x] First local `.flatpak` build (97 MB bundle, build + bundle metadata verified)
 - [x] Published to GitHub (this repo) incl. standard workflows
 - [x] Icon export fixed in v0.1.1 (`share/icons/hicolor/512x512/apps/`, install warning gone)
-- [ ] Launch test against ai.lounge.ai on a machine with a display
+- [x] Launcher fixed in v0.1.2 (`bin: 'ai-lounge'` — default produced a dead symlink, app did not start)
+- [ ] Launch test against ai.lounge.ai on a machine with a display (headless container launch test: `build/launch-test.sh`)
 - [ ] Real artwork instead of the placeholder icon (rights pending)
 - [ ] `COPILOT_DISPATCH_TOKEN` secret for the dispatch workflow
 - [ ] Flathub submission: only after a joint decision with Sven (needs offline `generated-sources.json`)
