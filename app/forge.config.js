@@ -30,6 +30,23 @@ module.exports = {
           sdk: 'org.freedesktop.Sdk',
           base: 'org.electronjs.Electron2.BaseApp',
           baseVersion: '25.08',
+          // zypak-Modul überschreiben: das Makefile erzwingt clang++ (CXX := clang++),
+          // das im org.freedesktop.Sdk-Sandbox nicht verfügbar ist. g++ ist im SDK;
+          // -Werror entfernen, damit neuere GCC-Versionen den Build nicht brechen.
+          modules: [
+            {
+              name: 'zypak',
+              buildsystem: 'simple',
+              'build-commands': [
+                "sed -i 's/^CXX := clang++/CXX := g++/; s/ -Werror//' Makefile",
+                'make',
+                'make install',
+              ],
+              sources: [
+                { type: 'git', url: 'https://github.com/refi64/zypak', tag: 'v2021.02' },
+              ],
+            },
+          ],
           finishArgs: [
             '--share=network',
             '--share=ipc',
