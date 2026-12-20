@@ -4,7 +4,7 @@ Schlanker Electron-Wrapper für die Community-Website **https://ai.lounge.ai**, 
 
 - **Engine:** Electron (gebündeltes Chromium) — passiert den Vercel Security Checkpoint der Seite, an dem curl/WebKitGTK scheitern können.
 - **App-ID:** `io.github.svensons001.AILounge` (lokal; vor einer Flathub-Veröffentlichung gemeinsam festlegen).
-- **Lizenz:** PolyForm Noncommercial 1.0.0 (eigener Code). Electron/Forge bleiben MIT; das Flathub-Electron-Sample (GPL-3.0) dient nur als Referenz, nicht als Copy-Paste-Quelle.
+- **Lizenz:** MIT (eigener Code, Entscheidung Sven 2026-12-21). Electron/Forge bleiben MIT; das Flathub-Electron-Sample (GPL-3.0) dient nur als Referenz, nicht als Copy-Paste-Quelle.
 - **Icon:** `assets/icon.png` ist ein Platzhalter; echtes AI-Lounge-Artwork erst mit geklärten Rechten verwenden.
 
 ## Struktur
