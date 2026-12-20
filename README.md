@@ -1,53 +1,72 @@
 # AI Lounge Desktop (Flatpak)
 
-Schlanker Electron-Wrapper für die Community-Website **https://ai.lounge.ai**, paketiert als Flatpak.
+Slim Electron wrapper for the community website **https://ai.lounge.ai**, packaged as a Flatpak.
 
-- **Engine:** Electron (gebündeltes Chromium) — passiert den Vercel Security Checkpoint der Seite, an dem curl/WebKitGTK scheitern können.
-- **App-ID:** `io.github.svensons001.AILounge` (lokal; vor einer Flathub-Veröffentlichung gemeinsam festlegen).
-- **Lizenz:** MIT (eigener Code, Entscheidung Sven 2026-12-21). Electron/Forge bleiben MIT; das Flathub-Electron-Sample (GPL-3.0) dient nur als Referenz, nicht als Copy-Paste-Quelle.
-- **Icon:** `assets/icon.png` ist ein Platzhalter; echtes AI-Lounge-Artwork erst mit geklärten Rechten verwenden.
+- **Engine:** Electron (bundled Chromium) — passes the site's Vercel Security Checkpoint, which blocks plain curl and may block WebKitGTK.
+- **App ID:** `io.github.svensons001.AILounge` (local; decide jointly before any Flathub submission).
+- **License:** MIT (own code; decision by Sven, 2026-12-21). Electron/Forge remain MIT; the Flathub electron-sample-app (GPL-3.0) is a reference only, not a copy-paste source.
+- **Icon:** `assets/icon.png` is a placeholder; use real AI Lounge artwork only once rights are cleared.
 
-## Struktur
+## Structure
 
 ```
 app/
-  src/main.js        # BrowserWindow → ai.lounge.ai, External-Links → Standardbrowser
-  src/preload.js     # leer (sandboxed, contextIsolation)
-  forge.config.js    # maker-flatpak: org.freedesktop.Platform 25.08 + Electron2.BaseApp 25.08
-  scripts/gen-icon.js# Platzhalter-Icon ohne Abhängigkeiten
-research/            # Sorahs Vorlagen-Recherche (2026-12-20)
+  src/main.js         # BrowserWindow → ai.lounge.ai, external links → default browser
+  src/preload.js      # empty (sandboxed, contextIsolation)
+  forge.config.js     # maker-flatpak: org.freedesktop.Platform 25.08 + Electron2.BaseApp 25.08
+  scripts/gen-icon.js # placeholder icon without dependencies
+build/
+  Dockerfile          # builder image: ubuntu 24.04 + flatpak/flatpak-builder + Node 24
+  build.sh            # one-command container build (runtime refs, logging, artifact ownership)
+research/             # template research report (Sorah, 2026-12-20, German)
+.github/workflows/    # standard workflows: copilot-dispatch, copilot-dispatch-report, branch-issue
 ```
 
-## Build (Docker, ohne Host-Installationen)
+## Build (Docker, no host installs)
 
-Der Gateway-Host hat kein `flatpak`/`flatpak-builder`; der exec-Egress-Proxy blockiert npm.
-Docker hat freie Netzroute, daher läuft alles im Container:
+The build host has no `flatpak`/`flatpak-builder`, and its exec egress proxy blocks npm.
+Docker has a working network route, so everything runs in containers:
 
 ```bash
 cd app
-# 1) Abhängigkeiten (schreibt package-lock.json + node_modules ins gemountete Verzeichnis)
-docker run --rm -v "$PWD":/app -w /app node:24-slim \
+# 1) Dependencies (writes package-lock.json + node_modules into the bind mount)
+docker run --rm --user "$(id -u):$(id -g)" -e npm_config_cache=/tmp/.npm \
+  -v "$PWD":/app -w /app node:24-slim \
   npm install --save-dev electron @electron-forge/cli @electron-forge/maker-flatpak
 
-# 2) Flatpak bauen (flatpak-builder-Container, folgt)
-#    Ziel: out/make/flatpak/*.flatpak
+# 2) Build the builder image, then the Flatpak
+docker build -t ai-lounge-flatpak-builder -f ../build/Dockerfile ../build/
+../build/build.sh
+# → app/out/make/flatpak/x86_64/io.github.svensons001.AILounge_stable_x86_64.flatpak
 ```
 
-Hinweise:
-- `maker-flatpak` braucht `flatpak`, `flatpak-builder`, `eu-strip` (elfutils) und den Flathub-Remote im Build-Container.
-- Runtime/BaseApp 25.08 müssen zum Flathub-Stand passen (Recherche 2026-12-20: aktuell).
-- Wayland: Electron-Support experimentell; Finish-Args enthalten x11 + wayland + fallback-x11.
+Notes:
+- `maker-flatpak` needs `flatpak`, `flatpak-builder`, `eu-strip` (elfutils) and the Flathub remote inside the build container.
+- The bundler does **not** auto-install runtime/SDK/base refs; `build.sh` installs `org.freedesktop.Platform//25.08`, `org.freedesktop.Sdk//25.08` and `org.electronjs.Electron2.BaseApp//25.08` into a persistent volume first.
+- The default zypak module forces `clang++`, which the freedesktop SDK sandbox does not ship. `forge.config.js` overrides the module: pinned to upstream commit `40b0c576c9` ("base: Fix compilation error on fd.o 25.08"), built with `g++`, `-Werror` removed.
+- Runtime/BaseApp 25.08 must match the current Flathub branch (verified 2026-12-20).
+- Wayland: Electron support is experimental; finish-args include x11 + wayland + fallback-x11.
+
+## Install (on a machine with a display)
+
+```bash
+flatpak install --user io.github.svensons001.AILounge_stable_x86_64.flatpak
+```
+
+Runtime/BaseApp are pulled from Flathub if not present. Launch test against ai.lounge.ai (checkpoint must pass) is still pending — the build host is headless.
 
 ## Status
 
-- [x] Recherche + Template-Entscheidung (Electron Forge + eigenes Flathub-Manifest später)
-- [x] App-Scaffold (main/preload/forge-config/Icon)
-- [ ] npm install im Container
-- [ ] flatpak-builder-Container aufsetzen
-- [ ] Erster lokaler `.flatpak`-Build
-- [ ] Start-Test gegen ai.lounge.ai (Checkpoint muss passieren; Host hat kein Display → Test auf Desktop-Maschine oder via X-Forwarding)
-- [ ] Flathub-Veröffentlichung: nur nach gemeinsamer Entscheidung mit Sven (offline generated-sources.json nötig)
+- [x] Research + template decision (Electron Forge + own Flathub manifest later)
+- [x] App scaffold (main/preload/forge-config/icon), MIT license
+- [x] npm install in container (Electron 45.8.2, Forge 8.1.2)
+- [x] First local `.flatpak` build (97 MB bundle, build + bundle metadata verified)
+- [x] Published to GitHub (this repo) incl. standard workflows
+- [ ] Launch test against ai.lounge.ai on a machine with a display
+- [ ] Icon export to `share/icons/hicolor/<size>/apps/` (desktop-file warning) + real artwork
+- [ ] `COPILOT_DISPATCH_TOKEN` secret for the dispatch workflow
+- [ ] Flathub submission: only after a joint decision with Sven (needs offline `generated-sources.json`)
 
-## Recherche
+## Research
 
-Siehe `research/flatpak-vorlagen-recherche.md` (Sorah, 2026-12-20): keine existierende AI-Lounge-App gefunden; Electron Forge empfohlen, Pake/Tangram nur mit WebKitGTK-Vorbehalt, Ferdium als Zero-Build-Fallback.
+See `research/flatpak-vorlagen-recherche.md` (Sorah, 2026-12-20, German): no existing AI Lounge desktop app found; Electron Forge recommended, Pake/Tangram only with a WebKitGTK caveat, Ferdium as a zero-build fallback.
