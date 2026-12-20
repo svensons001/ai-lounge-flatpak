@@ -6,6 +6,7 @@ FROM ubuntu:24.04
 ENV DEBIAN_FRONTEND=noninteractive
 RUN apt-get update && apt-get install -y --no-install-recommends \
       flatpak flatpak-builder elfutils git ca-certificates xz-utils unzip \
+      clang make g++ libdbus-1-dev pkg-config \
     && rm -rf /var/lib/apt/lists/*
 
 COPY --from=node:24-slim /usr/local/bin/node /usr/local/bin/node
