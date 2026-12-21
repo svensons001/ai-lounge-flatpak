@@ -23,10 +23,11 @@ docker run --rm --privileged \
     id tester >/dev/null 2>&1 || useradd -m tester
     mkdir -p /var/run/dbus; dbus-daemon --system --fork 2>/dev/null || true
     install -d -o tester -g tester -m 700 /tmp/xdg-tester
+    mkdir -p /work/.shots && chmod 777 /work/.shots
     runuser -u tester -- bash -c "
       export XDG_RUNTIME_DIR=/tmp/xdg-tester
       eval \"\$(dbus-launch --sh-syntax)\"
-      timeout 40 xvfb-run -a flatpak run --filesystem=/work --env=AILOUNGE_SHOT=/work/overlay-shot.png io.github.svensons001.AILounge --disable-gpu > /tmp/launch.log 2>&1
+      timeout 60 xvfb-run -a flatpak run --filesystem=/work --env=AILOUNGE_SHOT=/work/.shots/overlay-shot.png --env=AILOUNGE_FLOW=github io.github.svensons001.AILounge --disable-gpu > /tmp/launch.log 2>&1
       echo \$? > /tmp/launch-rc
     "
     rc=$(cat /tmp/launch-rc 2>/dev/null || echo "?")

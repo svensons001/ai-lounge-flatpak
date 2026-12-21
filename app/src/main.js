@@ -68,6 +68,8 @@ function createWindow() {
 
   // Login/OAuth flows leave the site origin temporarily — keep ALL navigations
   // and popups in-app (browser-like), otherwise login opens the default browser.
+  // Provider pages (GitHub/Google/LinkedIn incl. 2FA) and the callback back to
+  // the lounge all stay inside the app; popups share the default session.
   view.webContents.setWindowOpenHandler(({ url }) => {
     if (url.startsWith('https://') || url.startsWith('http://')) {
       return {
@@ -84,6 +86,14 @@ function createWindow() {
     return { action: 'deny' };
   });
 
+  // OAuth popup closed (after callback) → refresh the main view so the
+  // logged-in state shows up immediately.
+  win.webContents.on('did-create-window', (child) => {
+    child.on('closed', () => {
+      if (!view.webContents.isDestroyed()) view.webContents.reload();
+    });
+  });
+
   const persistBounds = () => {
     if (!win.isMinimized() && !win.isMaximized()) state.bounds = win.getBounds();
     saveState();
@@ -94,7 +104,7 @@ function createWindow() {
 
   // Diagnostic screenshot (headless verification): AILOUNGE_SHOT=/path.png
   // Fenster-Capture enthält den BrowserView nicht → Site separat capturen.
-  if (process.env.AILOUNGE_SHOT) {
+  if (process.env.AILOUNGE_SHOT && !process.env.AILOUNGE_FLOW) {
     view.webContents.once('did-finish-load', () => {
       setTimeout(async () => {
         try {
@@ -109,7 +119,49 @@ function createWindow() {
     });
   }
 
-  view.webContents.loadURL(SITE_URL);
+  // Diagnostic OAuth flow trace: AILOUNGE_FLOW=github|google|linkedin
+  // Loads /login, clicks the provider button, logs the navigation chain.
+  if (process.env.AILOUNGE_FLOW) {
+    const provider = process.env.AILOUNGE_FLOW.toLowerCase();
+    const chain = [];
+    const logNav = (url) => { chain.push({ t: Date.now(), url }); console.log('NAV', url); };
+    view.webContents.on('did-navigate', (_e, url) => logNav(url));
+    view.webContents.on('did-redirect-navigation', (_e, url) => logNav('redirect: ' + url));
+    win.webContents.on('did-create-window', (child, details) => {
+      logNav('popup: ' + details.url);
+      child.webContents.on('did-navigate', (_e, url) => logNav('popup-nav: ' + url));
+    });
+    view.webContents.once('did-finish-load', () => {
+      setTimeout(async () => {
+        try {
+          const clicked = await view.webContents.executeJavaScript(`
+            (() => {
+              const links = [...document.querySelectorAll('a,button')];
+              const el = links.find(e => /${provider}/i.test(e.textContent) && /continue|sign|log/i.test(e.textContent))
+                      || links.find(e => /${provider}/i.test(e.textContent));
+              if (el) { el.click(); return el.textContent.trim(); }
+              return null;
+            })()
+          `);
+          console.log('clicked:', clicked);
+          setTimeout(async () => {
+            const out = process.env.AILOUNGE_SHOT || '/tmp/flow.png';
+            fs.writeFileSync(out.replace(/\.png$/, '-flow.json'), JSON.stringify({ provider, clicked, chain }, null, 2));
+            try {
+              const site = await view.webContents.capturePage();
+              fs.writeFileSync(out.replace(/\.png$/, '-flow.png'), site.toPNG());
+            } catch (e) { console.error('flow shot failed:', e.message); }
+            console.log('flow trace written');
+            app.quit();
+          }, 15000);
+        } catch (e) { console.error('flow test failed:', e.message); app.quit(); }
+      }, 6000);
+    });
+    view.webContents.loadURL(SITE_URL + '/login');
+    return win;
+  }
+
+  if (!process.env.AILOUNGE_FLOW) view.webContents.loadURL(SITE_URL);
   return win;
 }
 
