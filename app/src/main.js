@@ -93,13 +93,16 @@ function createWindow() {
   win.on('close', persistBounds);
 
   // Diagnostic screenshot (headless verification): AILOUNGE_SHOT=/path.png
+  // Fenster-Capture enthält den BrowserView nicht → Site separat capturen.
   if (process.env.AILOUNGE_SHOT) {
     view.webContents.once('did-finish-load', () => {
       setTimeout(async () => {
         try {
           const img = await win.webContents.capturePage();
           fs.writeFileSync(process.env.AILOUNGE_SHOT, img.toPNG());
-          console.log('screenshot written:', process.env.AILOUNGE_SHOT);
+          const site = await view.webContents.capturePage();
+          fs.writeFileSync(process.env.AILOUNGE_SHOT.replace(/\.png$/, '-site.png'), site.toPNG());
+          console.log('screenshots written:', process.env.AILOUNGE_SHOT, '+ -site.png');
         } catch (e) { console.error('screenshot failed:', e.message); }
         app.quit();
       }, 8000); // wait for JS challenge / first paint
