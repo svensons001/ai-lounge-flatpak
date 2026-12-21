@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  html, body { margin: 0; height: 100%; background: #101418; overflow: hidden; }
+  #bar {
+    height: 26px; display: flex; align-items: center; gap: 2px; padding: 0 4px;
+    background: rgba(16, 20, 24, 0.97); color: #cdd6e4;
+    font: 12px/1 system-ui, sans-serif; -webkit-app-region: drag; user-select: none;
+    border-bottom: 1px solid rgba(122, 162, 247, 0.25);
+  }
+  #bar .label { flex: 1; padding-left: 4px; opacity: 0.85; white-space: nowrap; overflow: hidden; }
+  #bar button {
+    -webkit-app-region: no-drag; border: 0; background: transparent; color: #cdd6e4;
+    font: 13px/1 system-ui, sans-serif; width: 24px; height: 22px; cursor: pointer; border-radius: 4px;
+  }
+  #bar button:hover { background: rgba(122, 162, 247, 0.25); }
+  #bar button.off { opacity: 0.35; }
+</style>
+</head>
+<body>
+  <div id="bar">
+    <span class="label">🐾 AI Lounge</span>
+    <button id="pin" title="Always on top an/aus">📌</button>
+    <button id="opacity" title="Transparenz wechseln">◐</button>
+    <button id="size" title="Kompakt / Groß">⤢</button>
+    <button id="external" title="Im Standardbrowser öffnen">↗</button>
+    <button id="minimize" title="Minimieren">–</button>
+    <button id="close" title="Schließen">✕</button>
+  </div>
+  <script>
+    for (const id of ['pin', 'opacity', 'size', 'external', 'minimize', 'close']) {
+      document.getElementById(id).onclick = () => window.ailounge.action(id);
+    }
+    window.ailounge.onPinState((pinned) => {
+      document.getElementById('pin').classList.toggle('off', !pinned);
+    });
+    window.ailounge.initPin();
+  </script>
+</body>
+</html>

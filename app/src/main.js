@@ -1,8 +1,9 @@
-const { app, BrowserWindow, Menu, ipcMain, shell } = require('electron');
+const { app, BrowserWindow, BrowserView, Menu, ipcMain, shell } = require('electron');
 const path = require('node:path');
 const fs = require('node:fs');
 
 const SITE_URL = 'https://ai.lounge.ai';
+const BAR_HEIGHT = 27; // 26px bar + 1px border
 const COMPACT = { width: 420, height: 640 };
 const LARGE = { width: 1100, height: 850 };
 const OPACITY_STEPS = [1, 0.9, 0.75, 0.6];
@@ -35,24 +36,39 @@ function createWindow() {
     minHeight: 400,
     frame: false,
     alwaysOnTop: state.pinned !== false,
-    skipTaskbar: false,
     title: 'AI Lounge',
     icon: path.join(__dirname, '..', 'assets', 'icon.png'),
     backgroundColor: '#101418',
     opacity: state.opacity ?? 1,
     webPreferences: {
-      preload: path.join(__dirname, 'preload.js'),
+      preload: path.join(__dirname, 'chrome-preload.js'),
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: true,
+    },
+  });
+  if (state.pinned !== false) win.setAlwaysOnTop(true, 'floating');
+
+  // Own chrome (title bar) as the window page; the remote site lives in a
+  // BrowserView below it. Injecting into the remote page failed (site CSP/DOM).
+  win.loadFile(path.join(__dirname, 'chrome.html'));
+
+  const view = new BrowserView({
+    webPreferences: {
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: true,
       spellcheck: true,
     },
   });
-  if (state.pinned !== false) win.setAlwaysOnTop(true, 'floating');
+  win.setBrowserView(view);
+  const [w, h] = win.getSize();
+  view.setBounds({ x: 0, y: BAR_HEIGHT, width: w, height: h - BAR_HEIGHT });
+  view.setAutoResize({ width: true, height: true });
 
   // Login/OAuth flows leave the site origin temporarily — keep ALL navigations
   // and popups in-app (browser-like), otherwise login opens the default browser.
-  win.webContents.setWindowOpenHandler(({ url }) => {
+  view.webContents.setWindowOpenHandler(({ url }) => {
     if (url.startsWith('https://') || url.startsWith('http://')) {
       return {
         action: 'allow',
@@ -78,7 +94,7 @@ function createWindow() {
 
   // Diagnostic screenshot (headless verification): AILOUNGE_SHOT=/path.png
   if (process.env.AILOUNGE_SHOT) {
-    win.webContents.once('did-finish-load', () => {
+    view.webContents.once('did-finish-load', () => {
       setTimeout(async () => {
         try {
           const img = await win.webContents.capturePage();
@@ -90,14 +106,20 @@ function createWindow() {
     });
   }
 
-  win.loadURL(SITE_URL);
+  view.webContents.loadURL(SITE_URL);
   return win;
 }
 
-// --- overlay controls (from the injected title bar) ---
+// --- overlay controls (from the chrome title bar) ---
+ipcMain.on('overlay-pin-query', (event) => {
+  const win = BrowserWindow.fromWebContents(event.sender);
+  if (win) event.sender.send('overlay-pin-state', win.isAlwaysOnTop());
+});
+
 ipcMain.on('overlay-action', (event, action) => {
   const win = BrowserWindow.fromWebContents(event.sender);
   if (!win) return;
+  const view = win.getBrowserView();
   switch (action) {
     case 'opacity': {
       const cur = win.getOpacity();
@@ -121,7 +143,7 @@ ipcMain.on('overlay-action', (event, action) => {
       break;
     }
     case 'external':
-      shell.openExternal(win.webContents.getURL());
+      if (view) shell.openExternal(view.webContents.getURL());
       break;
     case 'minimize':
       win.minimize();
