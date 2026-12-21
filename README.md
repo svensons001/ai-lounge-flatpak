@@ -49,7 +49,7 @@ Notes:
 
 ## Install (on a machine with a display)
 
-Latest release: **v0.1.3** (login stays in-app, cursor size fixed, Always-on-Top overlay mode; v0.1.2 fixed the launcher, v0.1.1 the icon export). Bundles are committed as split parts under `release/` because release-asset uploads are blocked in the build environment — reassemble per the README in each release directory, then:
+Latest release: **v0.3.0 Overlay Edition** (frameless always-on-top window with own title bar: drag/pin/opacity/size; keeps v0.1.3 in-app login + cursor fix). The v0.2.0 launcher edition (host Chrome app-mode, real profile logins) lives on `feat/launcher-v0.2.0` — same app ID, installing either replaces the other. Bundles are committed as split parts under `release/` because release-asset uploads are blocked in the build environment — reassemble per the README in each release directory, then:
 
 ```bash
 flatpak install --user io.github.svensons001.AILounge_stable_x86_64.flatpak
@@ -67,7 +67,8 @@ Runtime/BaseApp are pulled from Flathub if not present. Launch test against ai.l
 - [x] Icon export fixed in v0.1.1 (`share/icons/hicolor/512x512/apps/`, install warning gone)
 - [x] Launcher fixed in v0.1.2 (`bin: 'ai-lounge'` — default produced a dead symlink, app did not start)
 - [x] v0.1.3: login/popups stay in-app (OAuth no longer opens the default browser), `XCURSOR_SIZE=24`, Always-on-Top overlay mode (`Ctrl+Shift+T`)
-- [ ] Launch test against ai.lounge.ai on a machine with a display (headless container launch test: `build/launch-test.sh`)
+- [x] v0.3.0 Overlay Edition: frameless always-on-top window, own chrome title bar via BrowserView (drag/pin/opacity/size/external/min/close), persistent state; headless render verification incl. Vercel checkpoint pass
+- [ ] Desktop test on Zorin (overlay handling + login persistence)
 - [ ] Real artwork instead of the placeholder icon (rights pending)
 - [ ] `COPILOT_DISPATCH_TOKEN` secret for the dispatch workflow
 - [ ] Flathub submission: only after a joint decision with Sven (needs offline `generated-sources.json`)
