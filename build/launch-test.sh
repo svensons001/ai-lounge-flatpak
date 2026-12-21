@@ -8,6 +8,7 @@ cd "$(dirname "$0")/../app"
 
 docker run --rm --privileged \
   -v "$PWD":/app \
+  -v "$PWD":/work \
   -v ai-lounge-flatpak-ostree:/var/lib/flatpak \
   -w /app ai-lounge-flatpak-builder bash -c '
     export DEBIAN_FRONTEND=noninteractive
@@ -25,7 +26,7 @@ docker run --rm --privileged \
     runuser -u tester -- bash -c "
       export XDG_RUNTIME_DIR=/tmp/xdg-tester
       eval \"\$(dbus-launch --sh-syntax)\"
-      timeout 25 xvfb-run -a flatpak run io.github.svensons001.AILounge --disable-gpu > /tmp/launch.log 2>&1
+      timeout 40 xvfb-run -a flatpak run --filesystem=/work --env=AILOUNGE_SHOT=/work/overlay-shot.png io.github.svensons001.AILounge --disable-gpu > /tmp/launch.log 2>&1
       echo \$? > /tmp/launch-rc
     "
     rc=$(cat /tmp/launch-rc 2>/dev/null || echo "?")

@@ -1,31 +1,45 @@
-const { app, BrowserWindow, Menu } = require('electron');
+const { app, BrowserWindow, Menu, ipcMain, shell } = require('electron');
 const path = require('node:path');
+const fs = require('node:fs');
 
 const SITE_URL = 'https://ai.lounge.ai';
+const COMPACT = { width: 420, height: 640 };
+const LARGE = { width: 1100, height: 850 };
+const OPACITY_STEPS = [1, 0.9, 0.75, 0.6];
 
-// Single instance: focus the existing window instead of opening a second one.
+// --- persistent overlay state (bounds, opacity, pinned) ---
+const stateFile = () => path.join(app.getPath('userData'), 'overlay-state.json');
+function loadState() {
+  try { return JSON.parse(fs.readFileSync(stateFile(), 'utf8')); } catch { return {}; }
+}
+let state = {};
+function saveState() {
+  try { fs.writeFileSync(stateFile(), JSON.stringify(state)); } catch { /* best effort */ }
+}
+
 if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
   app.on('second-instance', () => {
     const win = BrowserWindow.getAllWindows()[0];
-    if (win) {
-      if (win.isMinimized()) win.restore();
-      win.focus();
-    }
+    if (win) { if (win.isMinimized()) win.restore(); win.focus(); }
   });
 }
 
 function createWindow() {
+  state = loadState();
+  const bounds = state.bounds || COMPACT;
   const win = new BrowserWindow({
-    width: 1280,
-    height: 900,
-    minWidth: 480,
-    minHeight: 600,
+    ...bounds,
+    minWidth: 320,
+    minHeight: 400,
+    frame: false,
+    alwaysOnTop: state.pinned !== false,
+    skipTaskbar: false,
     title: 'AI Lounge',
     icon: path.join(__dirname, '..', 'assets', 'icon.png'),
     backgroundColor: '#101418',
-    autoHideMenuBar: true,
+    opacity: state.opacity ?? 1,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
@@ -34,6 +48,7 @@ function createWindow() {
       spellcheck: true,
     },
   });
+  if (state.pinned !== false) win.setAlwaysOnTop(true, 'floating');
 
   // Login/OAuth flows leave the site origin temporarily — keep ALL navigations
   // and popups in-app (browser-like), otherwise login opens the default browser.
@@ -42,8 +57,9 @@ function createWindow() {
       return {
         action: 'allow',
         overrideBrowserWindowOptions: {
-          width: 1000,
-          height: 800,
+          width: 900,
+          height: 750,
+          frame: true,
           title: 'AI Lounge',
           webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true },
         },
@@ -52,12 +68,71 @@ function createWindow() {
     return { action: 'deny' };
   });
 
+  const persistBounds = () => {
+    if (!win.isMinimized() && !win.isMaximized()) state.bounds = win.getBounds();
+    saveState();
+  };
+  win.on('resize', persistBounds);
+  win.on('move', persistBounds);
+  win.on('close', persistBounds);
+
+  // Diagnostic screenshot (headless verification): AILOUNGE_SHOT=/path.png
+  if (process.env.AILOUNGE_SHOT) {
+    win.webContents.once('did-finish-load', () => {
+      setTimeout(async () => {
+        try {
+          const img = await win.webContents.capturePage();
+          fs.writeFileSync(process.env.AILOUNGE_SHOT, img.toPNG());
+          console.log('screenshot written:', process.env.AILOUNGE_SHOT);
+        } catch (e) { console.error('screenshot failed:', e.message); }
+        app.quit();
+      }, 8000); // wait for JS challenge / first paint
+    });
+  }
+
   win.loadURL(SITE_URL);
   return win;
 }
 
+// --- overlay controls (from the injected title bar) ---
+ipcMain.on('overlay-action', (event, action) => {
+  const win = BrowserWindow.fromWebContents(event.sender);
+  if (!win) return;
+  switch (action) {
+    case 'opacity': {
+      const cur = win.getOpacity();
+      const idx = OPACITY_STEPS.findIndex((s) => Math.abs(s - cur) < 0.01);
+      const next = OPACITY_STEPS[(idx + 1) % OPACITY_STEPS.length];
+      win.setOpacity(next);
+      state.opacity = next; saveState();
+      break;
+    }
+    case 'pin': {
+      const pinned = !win.isAlwaysOnTop();
+      win.setAlwaysOnTop(pinned, 'floating');
+      state.pinned = pinned; saveState();
+      event.sender.send('overlay-pin-state', pinned);
+      break;
+    }
+    case 'size': {
+      const b = win.getBounds();
+      const target = b.width <= COMPACT.width + 20 ? LARGE : COMPACT;
+      win.setSize(target.width, target.height);
+      break;
+    }
+    case 'external':
+      shell.openExternal(win.webContents.getURL());
+      break;
+    case 'minimize':
+      win.minimize();
+      break;
+    case 'close':
+      win.close();
+      break;
+  }
+});
+
 app.whenReady().then(() => {
-  // Minimal menu: reload / devtools / quit remain available for diagnostics.
   const template = [
     {
       label: 'AI Lounge',
@@ -65,17 +140,6 @@ app.whenReady().then(() => {
         { label: 'Reload', role: 'reload' },
         { label: 'Force Reload', role: 'forceReload' },
         { label: 'Toggle DevTools', role: 'toggleDevTools' },
-        { type: 'separator' },
-        {
-          label: 'Always on Top (Overlay Mode)',
-          type: 'checkbox',
-          checked: false,
-          accelerator: 'CmdOrCtrl+Shift+T',
-          click: (menuItem) => {
-            const win = BrowserWindow.getFocusedWindow() || BrowserWindow.getAllWindows()[0];
-            if (win) win.setAlwaysOnTop(menuItem.checked);
-          },
-        },
         { type: 'separator' },
         { label: 'Quit', role: 'quit' },
       ],
