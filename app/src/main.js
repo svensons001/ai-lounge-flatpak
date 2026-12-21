@@ -1,4 +1,4 @@
-const { app, BrowserWindow, BrowserView, Menu, ipcMain, shell, net } = require('electron');
+const { app, BrowserWindow, BrowserView, Menu, ipcMain, shell } = require('electron');
 const path = require('node:path');
 const fs = require('node:fs');
 const { importChromeCookies } = require('./chrome-cookies');
@@ -38,23 +38,11 @@ function hasGitHubSessionCookie(cookies) {
 }
 
 // Authentifizierter GET gegen GitHub: eingeloggt → 200 auf /settings/profile,
-// ausgeloggt → Redirect zum Login. Es werden nur Status + finale URL berichtet.
-function githubSessionProbe(session) {
-  return new Promise((resolve, reject) => {
-    const req = net.request({
-      url: 'https://github.com/settings/profile',
-      session,
-      useSessionCookies: true,
-      credentials: 'include',
-      redirect: 'follow',
-    });
-    req.on('response', (resp) => {
-      resp.on('data', () => { /* Body verwerfen — nichts loggen */ });
-      resolve({ status: resp.statusCode, finalUrl: resp.url });
-    });
-    req.on('error', reject);
-    req.end();
-  });
+// ausgeloggt → 302-Redirect zum Login. redirect:'manual' macht den Status
+// eindeutig (session.fetch Response.url ist teils leer). Nur Metadaten.
+async function githubSessionProbe(session) {
+  const resp = await session.fetch('https://github.com/settings/profile', { redirect: 'manual' });
+  return { status: resp.status, redirected: resp.redirected, finalUrl: resp.url || '' };
 }
 
 // Klickt das erste passende Element; gibt den Button-Text zurück (keine Secrets).
@@ -398,8 +386,9 @@ function createWindow() {
         out.github = { hasSessionCookie: hasGitHubSessionCookie(all) };
         const probe = await githubSessionProbe(view.webContents.session);
         out.github.status = probe.status;
+        out.github.redirected = probe.redirected;
         out.github.finalUrl = probe.finalUrl;
-        out.github.valid = probe.status === 200 && probe.finalUrl.startsWith('https://github.com/settings/profile');
+        out.github.valid = probe.status === 200 && !probe.redirected;
       } catch (e) {
         out.github = Object.assign(out.github || {}, { error: String(e.message).slice(0, 200) });
       }

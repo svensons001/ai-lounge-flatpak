@@ -208,9 +208,18 @@ async function importChromeCookies(session) {
       const url = `${r.secure ? 'https' : 'http'}://${host}${r.path || '/'}`;
       const cookie = {
         url, name: r.name, value,
-        domain: r.host, path: r.path || '/',
+        path: r.path || '/',
         secure: r.secure, httpOnly: r.httpOnly,
       };
+      // __Host- Prefix verlangt secure + path=/ + OHNE domain; __Secure- verlangt secure.
+      if (r.name.startsWith('__Host-')) {
+        cookie.secure = true;
+        cookie.path = '/';
+        cookie.url = `https://${host}/`;
+      } else {
+        cookie.domain = r.host;
+        if (r.name.startsWith('__Secure-')) cookie.secure = true;
+      }
       if (r.expires > 0) {
         const unix = r.expires / 1e6 - 11644473600;
         if (unix > Date.now() / 1000) cookie.expirationDate = unix;
