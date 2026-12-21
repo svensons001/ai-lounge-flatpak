@@ -49,7 +49,7 @@ Notes:
 
 ## Install (on a machine with a display)
 
-Latest release: **v0.3.1** (Overlay Edition + hardened OAuth backroute: provider logins incl. 2FA and the callback back to the lounge stay in-app; popup-close reloads the main view; flow verified headless). The v0.2.0 launcher edition (host Chrome app-mode, real profile logins) lives on `feat/launcher-v0.2.0` — same app ID, installing either replaces the other. Bundles are committed as split parts under `release/` because release-asset uploads are blocked in the build environment — reassemble per the README in each release directory, then:
+Latest release: **v0.4.1** (Google-SSO login flow + fixed Chrome cookie import). The v0.2.0 launcher edition (host Chrome app-mode, real profile logins) lives on `feat/launcher-v0.2.0` — same app ID, installing either replaces the other. Bundles are committed as split parts under `release/` because release-asset uploads are blocked in the build environment — reassemble per the README in each release directory, then:
 
 ```bash
 flatpak install --user io.github.svensons001.AILounge_stable_x86_64.flatpak
@@ -69,6 +69,9 @@ Runtime/BaseApp are pulled from Flathub if not present. Launch test against ai.l
 - [x] v0.1.3: login/popups stay in-app (OAuth no longer opens the default browser), `XCURSOR_SIZE=24`, Always-on-Top overlay mode (`Ctrl+Shift+T`)
 - [x] v0.3.0 Overlay Edition: frameless always-on-top window, own chrome title bar via BrowserView (drag/pin/opacity/size/external/min/close), persistent state; headless render verification incl. Vercel checkpoint pass
 - [x] v0.3.1: OAuth backroute hardened (popup-close → main reload); GitHub flow traced headless to the in-app GitHub login page; callback chain is plain HTTPS
+- [x] v0.4.0: direct OAuth (start `/login` + auto-click "Continue with GitHub"), Chrome session import (🔑), Secret-Service finish-arg
+- [x] v0.4.1: Chrome cookie import fixed — Flatpak Chrome with Secret-Service access encrypts **v11** (AES-128-CBC, key from the "Chrome Safe Storage" keyring item, `application=chrome`); the portal secret is only correct for **v12** (HKDF-SHA256 → AES-256-GCM). Both paths implemented, targeted keyring lookup (no `secret-tool` dependency), decrypt roundtrip unit tests
+- [x] v0.4.1: one automatic login flow — cookie import → GitHub-SSO with auto-click "Continue with Google" (Google account picker, no password form) → system-browser fallback when Google blocks the embedded WebView, with a clear "log in in Chrome, then press 🔑" message; live status strip in the login window (Import / GitHub-SSO / Browser-Fallback)
 - [ ] Desktop test on Zorin (overlay handling + full login incl. 2FA)
 - [ ] Real artwork instead of the placeholder icon (rights pending)
 - [ ] `COPILOT_DISPATCH_TOKEN` secret for the dispatch workflow

@@ -17,6 +17,16 @@
   }
   #bar button:hover { background: rgba(122, 162, 247, 0.25); }
   #bar button.off { opacity: 0.35; }
+  #status {
+    display: none; height: 24px; align-items: center; padding: 0 8px;
+    font: 11px/1.2 system-ui, sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    border-bottom: 1px solid rgba(122, 162, 247, 0.2);
+    -webkit-app-region: no-drag; user-select: none;
+  }
+  #status.info { background: #1c2530; color: #9fb4d8; }
+  #status.ok { background: #16301f; color: #7ee2a8; }
+  #status.warn { background: #3a2f14; color: #ffd479; }
+  #status.error { background: #3a1a1a; color: #ff9b9b; }
 </style>
 </head>
 <body>
@@ -30,6 +40,7 @@
     <button id="minimize" title="Minimieren">–</button>
     <button id="close" title="Schließen">✕</button>
   </div>
+  <div id="status"></div>
   <script>
     for (const id of ['import', 'pin', 'opacity', 'size', 'external', 'minimize', 'close']) {
       document.getElementById(id).onclick = () => window.ailounge.action(id);
@@ -38,6 +49,14 @@
       document.getElementById('pin').classList.toggle('off', !pinned);
     });
     window.ailounge.initPin();
+    window.ailounge.onStatus((s) => {
+      const el = document.getElementById('status');
+      if (!s || !s.text) { el.style.display = 'none'; el.textContent = ''; el.className = ''; return; }
+      el.textContent = s.text;
+      el.className = s.kind || 'info';
+      el.style.display = 'flex';
+      el.title = s.text;
+    });
   </script>
 </body>
 </html>

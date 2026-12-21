@@ -65,6 +65,9 @@ module.exports = {
             '--talk-name=org.freedesktop.Notifications',
             // Secret-Service für Cookie-Verschlüsselung (sonst Plaintext-Fallback)
             '--talk-name=org.freedesktop.secrets',
+            // flatpak-spawn --host für den Chrome-Cookie-Import (Host-Keyring/DB).
+            // Ohne dieses talk-name scheitert der Import still (ServiceUnknown).
+            '--talk-name=org.freedesktop.Flatpak',
             '--env=TMPDIR=/var/tmp',
             // Cursor-Größe durchreichen (Flatpak vererbt XCURSOR_SIZE nicht → winziger Zeiger)
             '--env=XCURSOR_SIZE=24',
