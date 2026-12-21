@@ -2,6 +2,8 @@
 
 Slim Electron wrapper for the community website **https://ai.lounge.ai**, packaged as a Flatpak.
 
+> **v0.2.0 Launcher Edition:** since v0.2.0 the repo also contains a thin **launcher** Flatpak (`launcher/`) that opens the site in the host's Chrome in app mode — real Chrome profile, all existing logins (GitHub etc.) work immediately. Same app ID; installing it replaces the wrapper. See `launcher/README.md` and `release/v0.2.0/`.
+
 - **Engine:** Electron (bundled Chromium) — passes the site's Vercel Security Checkpoint, which blocks plain curl and may block WebKitGTK.
 - **App ID:** `io.github.svensons001.AILounge` (local; decide jointly before any Flathub submission).
 - **License:** MIT (own code; decision by Sven, 2026-12-21). Electron/Forge remain MIT; the Flathub electron-sample-app (GPL-3.0) is a reference only, not a copy-paste source.
