@@ -22,6 +22,7 @@
 <body>
   <div id="bar">
     <span class="label">🐾 AI Lounge</span>
+    <button id="import" title="Chrome-Logins importieren (GitHub etc.)">🔑</button>
     <button id="pin" title="Always on top an/aus">📌</button>
     <button id="opacity" title="Transparenz wechseln">◐</button>
     <button id="size" title="Kompakt / Groß">⤢</button>
@@ -30,7 +31,7 @@
     <button id="close" title="Schließen">✕</button>
   </div>
   <script>
-    for (const id of ['pin', 'opacity', 'size', 'external', 'minimize', 'close']) {
+    for (const id of ['import', 'pin', 'opacity', 'size', 'external', 'minimize', 'close']) {
       document.getElementById(id).onclick = () => window.ailounge.action(id);
     }
     window.ailounge.onPinState((pinned) => {

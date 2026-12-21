@@ -161,7 +161,32 @@ function createWindow() {
     return win;
   }
 
-  if (!process.env.AILOUNGE_FLOW) view.webContents.loadURL(SITE_URL);
+  // Direct OAuth: import existing Chrome sessions (best effort), then start the
+  // GitHub flow automatically — no email/password detour when already logged in.
+  (async () => {
+    try {
+      const res = await importChromeCookies(view.webContents.session);
+      console.log('chrome cookie import:', JSON.stringify(res));
+    } catch (e) {
+      console.log('chrome cookie import unavailable:', e.message);
+    }
+    view.webContents.loadURL(SITE_URL + '/login');
+    view.webContents.once('did-finish-load', () => {
+      setTimeout(async () => {
+        try {
+          const clicked = await view.webContents.executeJavaScript(`
+            (() => {
+              const els = [...document.querySelectorAll('a,button')];
+              const el = els.find(e => /github/i.test(e.textContent) && /continue|sign|log/i.test(e.textContent));
+              if (el) { el.click(); return el.textContent.trim(); }
+              return null;
+            })()
+          `);
+          console.log('direct-oauth clicked:', clicked);
+        } catch (e) { console.log('direct-oauth skipped:', e.message); }
+      }, 2500);
+    });
+  })();
   return win;
 }
 
@@ -197,6 +222,15 @@ ipcMain.on('overlay-action', (event, action) => {
       win.setSize(target.width, target.height);
       break;
     }
+    case 'import':
+      (async () => {
+        try {
+          const res = await importChromeCookies(view.webContents.session);
+          console.log('chrome cookie import:', JSON.stringify(res));
+          view.webContents.reload();
+        } catch (e) { console.log('chrome cookie import failed:', e.message); }
+      })();
+      break;
     case 'external':
       if (view) shell.openExternal(view.webContents.getURL());
       break;

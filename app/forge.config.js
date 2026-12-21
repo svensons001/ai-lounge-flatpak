@@ -63,6 +63,8 @@ module.exports = {
             '--socket=fallback-x11',
             '--device=dri',
             '--talk-name=org.freedesktop.Notifications',
+            // Secret-Service für Cookie-Verschlüsselung (sonst Plaintext-Fallback)
+            '--talk-name=org.freedesktop.secrets',
             '--env=TMPDIR=/var/tmp',
             // Cursor-Größe durchreichen (Flatpak vererbt XCURSOR_SIZE nicht → winziger Zeiger)
             '--env=XCURSOR_SIZE=24',
