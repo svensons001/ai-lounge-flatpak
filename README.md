@@ -77,3 +77,12 @@ Runtime/BaseApp are pulled from Flathub if not present. Launch test against ai.l
 ## Research
 
 See `research/flatpak-vorlagen-recherche.md` (Sorah, 2026-12-20, German): no existing AI Lounge desktop app found; Electron Forge recommended, Pake/Tangram only with a WebKitGTK caveat, Ferdium as a zero-build fallback.
+
+## License
+
+Dual-licensed — choose either:
+
+- [PolyForm Noncommercial License 1.0.0](LICENSE) — free for noncommercial use; commercial use requires separate permission from the copyright holder.
+- [MIT License](LICENSE-MIT) — permissive alternative.
+
+Copyright (c) 2026 Sven Hotzkow. Dependencies retain their own licenses.
