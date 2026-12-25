@@ -4,7 +4,7 @@ Slim Electron wrapper for the community website **https://ai.lounge.ai**, packag
 
 - **Engine:** Electron (bundled Chromium) — passes the site's Vercel Security Checkpoint, which blocks plain curl and may block WebKitGTK.
 - **App ID:** `io.github.svensons001.AILounge` (local; decide jointly before any Flathub submission).
-- **License:** MIT (own code; decision by Sven, 2026-12-21). Electron/Forge remain MIT; the Flathub electron-sample-app (GPL-3.0) is a reference only, not a copy-paste source.
+MIT License - Copyright (c) 2026 Sven Hotzkow
 - **Icon:** `assets/icon.png` is a placeholder; use real AI Lounge artwork only once rights are cleared.
 
 ## Structure
@@ -60,7 +60,7 @@ Runtime/BaseApp are pulled from Flathub if not present. Launch test against ai.l
 ## Status
 
 - [x] Research + template decision (Electron Forge + own Flathub manifest later)
-- [x] App scaffold (main/preload/forge-config/icon), MIT license
+MIT License - Copyright (c) 2026 Sven Hotzkow
 - [x] npm install in container (Electron 45.8.2, Forge 8.1.2)
 - [x] First local `.flatpak` build (97 MB bundle, build + bundle metadata verified)
 - [x] Published to GitHub (this repo) incl. standard workflows
@@ -85,7 +85,7 @@ See `research/flatpak-vorlagen-recherche.md` (Sorah, 2026-12-20, German): no exi
 
 Dual-licensed — choose either:
 
-- [PolyForm Noncommercial License 1.0.0](LICENSE) — free for noncommercial use; commercial use requires separate permission from the copyright holder.
-- [MIT License](LICENSE-MIT) — permissive alternative.
+MIT License - Copyright (c) 2026 Sven Hotzkow
+MIT License - Copyright (c) 2026 Sven Hotzkow
 
 Copyright (c) 2026 Sven Hotzkow. Dependencies retain their own licenses.
