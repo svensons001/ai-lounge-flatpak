@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=AI Lounge
+Comment=AI Lounge community (ai.lounge.ai) — uses your Chrome profile and logins
+Exec=ai-lounge-launcher
+Icon=io.github.svensons001.AILounge
+Type=Application
+Categories=Network;Chat;
+StartupWMClass=AILounge
+Keywords=ai;lounge;community;

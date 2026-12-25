@@ -2,3 +2,6 @@ app/node_modules/
 app/out/
 app/.flatpak-builder/
 *.flatpak
+
+# Release-Bundles gehören ins Repo (Asset-Uploads blockiert)
+!release/**/*.flatpak
