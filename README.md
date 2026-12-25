@@ -83,9 +83,7 @@ See `research/flatpak-vorlagen-recherche.md` (Sorah, 2026-12-20, German): no exi
 
 ## License
 
-Dual-licensed — choose either:
-
-MIT License - Copyright (c) 2026 Sven Hotzkow
 MIT License - Copyright (c) 2026 Sven Hotzkow
 
-Copyright (c) 2026 Sven Hotzkow. Dependencies retain their own licenses.
+See [LICENSE](LICENSE) for the full text.
+
